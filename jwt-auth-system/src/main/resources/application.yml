@@ -1,0 +1,60 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: jwt-auth-system
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/authdb}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+app:
+  jwt:
+    # Base64 key, >= 256 bits. Set JWT_SECRET in production; the default is for local use only.
+    secret: ${JWT_SECRET:AKycAr0Mq57hBa8OI8eTYJYYm1CTKKC45bPyuA6ZRUj9lZ3Pi7O9WkMY7h8jjQ9y}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:30}
+    issuer: jwt-auth-system
+  otp:
+    expiry-minutes: 5
+    max-attempts: 5
+    # true = OTP is also returned in the sign-up response (handy for Postman; no email provider configured)
+    expose-in-response: ${OTP_EXPOSE:true}
+  geo:
+    blocked-countries: [SY, AF, IR, KP, CU]
+    lookup-url: http://ip-api.com/json/{ip}?fields=status,message,country,countryCode
+    # true = accept an X-Country-Code header to simulate a location while testing
+    allow-header-override: ${GEO_HEADER_OVERRIDE:true}
+    # false = refuse sign-up if the location cannot be determined
+    fail-open: ${GEO_FAIL_OPEN:false}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+logging:
+  level:
+    com.machinetest.authsystem: INFO
+
+---
+# Run without PostgreSQL:  mvn spring-boot:run -Dspring-boot.run.profiles=h2
+spring:
+  config:
+    activate:
+      on-profile: h2
+  datasource:
+    url: jdbc:h2:mem:authdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop

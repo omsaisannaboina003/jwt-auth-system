@@ -1,0 +1,16 @@
+# Starts PostgreSQL for local development:  docker compose up -d
+services:
+  postgres:
+    image: postgres:16
+    container_name: authdb
+    environment:
+      POSTGRES_DB: authdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - authdb-data:/var/lib/postgresql/data
+
+volumes:
+  authdb-data:
